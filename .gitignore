@@ -1,0 +1,44 @@
+# Builds and local packaging inputs
+/dist/
+/build/
+/tools/
+/runtime/
+/vendor/
+*.whl
+*.nupkg
+*.exe
+*.dll
+*.pdb
+*.zip
+*.7z
+*.log
+
+# Local data and partial media
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+cookies*.txt
+library*.json*
+*.part*
+*.ytdl
+.streamlet-*/
+qa-*/
+*.mp4
+*.mkv
+*.mp3
+*.ts
+*.m3u8
+
+# Editor and Python files
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+Thumbs.db
+.DS_Store
