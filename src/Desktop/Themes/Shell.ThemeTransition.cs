@@ -12,10 +12,15 @@ namespace Streamlet
         Image previousTheme;
         AnimationClock revealClock;
 
+        static bool MotionAllowed
+        {
+            get { return SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast; }
+        }
+
         bool CanAnimate
         {
             get {
-                return P.Motion && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+                return P.Motion && MotionAllowed;
             }
         }
 

@@ -18,6 +18,8 @@ namespace Streamlet
             Directory.CreateDirectory(Engine.Root);
             File.WriteAllText(Engine.Store, "{\"P\":{\"Fragments\":4},\"Items\":[{\"State\":\"run\"}]}");
             var previous = LibraryStore.Read();
+            if (!previous.P.StartupAnimation)
+                throw new Exception("Older profiles should enable startup animation by default");
             if (previous.P.HttpConnections != 16 || previous.P.Fragments != 8 ||
                 previous.Items.Single().State != "pause")
                 throw new Exception("Default migration");

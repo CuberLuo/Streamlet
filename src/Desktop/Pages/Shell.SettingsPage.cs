@@ -11,6 +11,7 @@ namespace Streamlet
         {
             internal ComboBox Language, Naming, Parallel, Connections, Fragments, ForceRange, Motion;
             internal TextBox Limit, Proxy;
+            internal CheckBox StartupAnimation;
         }
 
         Grid Setting(Panel host, string title, string sub, Control field)
@@ -95,6 +96,9 @@ namespace Streamlet
             form.Motion =
                 Combo(new[] { Locale.Text("theme.circular"), Locale.Text("theme.instant") }, P.Motion ? 0 : 1, 196);
             Setting(misc, Locale.Text("settings.motion"), Locale.Text("settings.motionHint"), form.Motion);
+            form.StartupAnimation = Tick(Locale.Text("startup.enable"), P.StartupAnimation);
+            AutomationPropertiesName(form.StartupAnimation, Locale.Text("startup.title"));
+            Setting(misc, Locale.Text("startup.title"), Locale.Text("startup.hint"), form.StartupAnimation);
             Setting(misc, Locale.Text("settings.temporary"), Locale.Text("settings.cleanupHint"),
                     Btn(Locale.Text("storage.cleanup"), ShowCleanup, Trash));
         }
@@ -126,6 +130,7 @@ namespace Streamlet
 
             P.ForceRange = forceRange;
             P.Motion = form.Motion.SelectedIndex == 0;
+            P.StartupAnimation = form.StartupAnimation.IsChecked == true;
             P.Proxy = proxy;
             P.Limit = limit;
             P.Naming = form.Naming.SelectedIndex;

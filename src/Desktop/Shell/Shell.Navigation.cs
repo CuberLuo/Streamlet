@@ -6,6 +6,7 @@ namespace Streamlet
 {
     public partial class Shell
     {
+        Image brandIcon;
         TextBlock brandTitle, brandSubtitle;
         Button[] nav = new Button[5];
         TextBlock[] counts = new TextBlock[3];
@@ -19,9 +20,8 @@ namespace Streamlet
             side.Margin = M(12, 15, 12, 14);
             var logo = Add(side, Stack(true));
             logo.Margin = M(8, 0, 0, 24);
-            RenderOptions.SetBitmapScalingMode(
-                Add(logo, new Image { Source = Icon, Width = 37, Height = 37, Margin = M(0, 0, 11) }),
-                BitmapScalingMode.HighQuality);
+            brandIcon = Add(logo, new Image { Source = Icon, Width = 37, Height = 37, Margin = M(0, 0, 11) });
+            RenderOptions.SetBitmapScalingMode(brandIcon, BitmapScalingMode.HighQuality);
             var brand = Add(logo, Stack());
             brandTitle = Add(brand, T("", 19, Ink, true));
             brandTitle.Margin = M(0, -3);

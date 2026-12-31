@@ -35,6 +35,7 @@ namespace Streamlet
             {
                 if (Locale.Code != "zh-CN" || !window.P.Dark)
                     throw new Exception("Defaults");
+                window.CheckStartup();
                 window.P.Folder = @"C:\Videos\Streamlet";
                 window.CheckIncompleteHistory();
                 foreach (var target in new[] { "en", "zh-TW", "zh-CN" })
@@ -110,9 +111,12 @@ namespace Streamlet
             TickUI();
             var drop = FindControl<ComboBox>("settings.displayLanguage");
             var save = FindControl<Button>("settings.save");
+            var startup = FindControl<CheckBox>("startup.title");
+            startup.IsChecked = target != "en";
             drop.SelectedIndex = Array.IndexOf(Locale.Codes, target);
             save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (LibraryStore.Read().P.Language != target || Locale.Code != target ||
+            var persisted = LibraryStore.Read().P;
+            if (persisted.StartupAnimation != (target != "en") || persisted.Language != target || Locale.Code != target ||
                 headerTitle.Text != Locale.Text("nav.settings"))
                 throw new Exception("Language did not persist: " + target);
             timeout.Stop();

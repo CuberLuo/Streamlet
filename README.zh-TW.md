@@ -6,18 +6,18 @@
 
 ![深色主題下的範例下載工作](docs/zh-TW-segments.png)
 
-## 下載 v2.4.0
+## 下載 v2.4.1
 
 兩個版本都需要 Windows 10 或 11 x64 與 .NET Framework 4.8。
 
 | 下載 | 執行需求 |
 | --- | --- |
-| [Full 全內建版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Full.exe) | 內建 Python、Node.js、FFmpeg 和 ffprobe。首次啟動時會將執行環境解壓縮至本機資料夾。 |
-| [Lite 輕量版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Lite.exe) | 需要 Python 3.11 以上版本。合併、轉檔與匯出音訊需要 FFmpeg 和 ffprobe。部分影片還需要相容的 Node.js 或 Deno 版本。請將工具放在 EXE 旁的 `tools` 資料夾或加入 PATH。 |
+| [Full 全內建版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Full.exe) | 內建 Python、Node.js、FFmpeg 和 ffprobe。首次啟動時會將執行環境解壓縮至本機資料夾。 |
+| [Lite 輕量版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Lite.exe) | 需要 Python 3.11 以上版本。合併、轉檔與匯出音訊需要 FFmpeg 和 ffprobe。部分影片還需要相容的 Node.js 或 Deno 版本。請將工具放在 EXE 旁的 `tools` 資料夾或加入 PATH。 |
 
-**v2.4.0** 會分別管理每次下載的工作階段。暫停或重試後，舊程序延遲送達的進度和完成訊息不會再改變目前的工作狀態。儲存設定和下載記錄時，程式會先寫入暫存檔，再取代原檔。
+**v2.4.1** 新增[啟動動畫（預覽）](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Startup.mp4)。點按視窗或按 Esc 即可略過。若想直接進入主畫面，請前往 **設定 → 外觀與儲存 → 啟動動畫** 取消勾選「啟用」，再儲存設定。
 
-[v2.4.0 發行頁面](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [最新版](https://github.com/CuberLuo/Streamlet/releases/latest) · [版本記錄](CHANGELOG.md)
+[v2.4.1 發行頁面](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.1) · [最新版](https://github.com/CuberLuo/Streamlet/releases/latest) · [版本記錄](CHANGELOG.md)
 
 ## 開始使用
 
@@ -32,10 +32,10 @@
 
 ```powershell
 .\build.ps1
-.\dist\Streamlet-2.4.0-Lite.exe
+.\dist\Streamlet-2.4.1-Lite.exe
 ```
 
-v2.4.0 將核心邏輯與 WPF 介面、程序管理和檔案儲存分層。Python 下載程序也將媒體解析、選項設定和事件回報拆分為獨立模組。將 Python 3.11 以上版本加入 PATH 後，執行 [`.\scripts\test.ps1`](scripts/test.ps1) 檢查各層的相依關係，並執行下載工作階段、佇列和傳輸等回歸測試。
+拾流將核心邏輯與 WPF 介面、程序管理和檔案儲存分層。Python 下載程序也將媒體解析、選項設定和事件回報拆分為獨立模組。將 Python 3.11 以上版本加入 PATH 後，執行 [`.\scripts\test.ps1`](scripts/test.ps1) 檢查各層的相依關係，並執行下載工作階段、佇列和傳輸等回歸測試。
 
 [建置與測試指南](docs/BUILD.md) · [架構與程式碼檢閱](docs/ARCHITECTURE.md) · [貢獻指南](CONTRIBUTING.md)
 

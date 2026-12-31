@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -27,7 +28,12 @@ namespace Streamlet
             lib = LibraryStore.Read();
             Locale.Select(P.Language);
             P.Language = Locale.Code;
-            Engine.Init();
+            // Tool extraction can take several seconds on the first Full launch.
+            Task startup = null;
+            if (P.StartupAnimation && MotionAllowed)
+                startup = Task.Run((Action)Engine.Init);
+            else
+                Engine.Init();
             Skin();
             ConfigureWindow();
 
@@ -43,7 +49,9 @@ namespace Streamlet
             TaskbarItemInfo = new TaskbarItemInfo();
             LocalizeFrame();
             Navigate(0);
-            if (!Engine.Ready)
+            if (startup != null)
+                ShowStartup(startup);
+            else if (!Engine.Ready)
                 Toast(Engine.InitIssue);
         }
 

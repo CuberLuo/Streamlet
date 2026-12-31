@@ -6,18 +6,18 @@
 
 ![深色主题下的分片下载进度，使用示例任务](docs/zh-CN-segments.png)
 
-## 下载 v2.4.0
+## 下载 v2.4.1
 
 适用于 Windows 10 或 11 x64，需要 .NET Framework 4.8。
 
 | 下载 | 运行条件 |
 | --- | --- |
-| [Full 全内置版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Full.exe) | 内置 Python、Node.js、FFmpeg 和 ffprobe。首次启动时会将运行环境解压到本地数据目录。 |
-| [Lite 轻量版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Lite.exe) | 需要 Python 3.11+。合并、转码和音频导出需要 FFmpeg 与 ffprobe。部分内容还需要兼容的 Node.js 或 Deno。可将工具放在 EXE 同级的 `tools` 目录或加入 PATH。 |
+| [Full 全内置版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Full.exe) | 内置 Python、Node.js、FFmpeg 和 ffprobe。首次启动时会将运行环境解压到本地数据目录。 |
+| [Lite 轻量版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Lite.exe) | 需要 Python 3.11+。合并、转码和音频导出需要 FFmpeg 与 ffprobe。部分内容还需要兼容的 Node.js 或 Deno。可将工具放在 EXE 同级的 `tools` 目录或加入 PATH。 |
 
-**v2.4.0** 为每次下载单独管理会话。暂停或重试后，旧进程延迟送达的进度和完成消息不会再改变当前任务的状态。保存设置和下载记录时，程序会先写好临时文件，再替换原文件。
+**v2.4.1** 新增[启动动画（预览）](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Startup.mp4)。点击窗口或按 Esc 可跳过。想直接进入主界面，可在 **设置 → 外观与存储 → 启动动画** 取消勾选「启用」，然后保存设置。
 
-[v2.4.0 发布页](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [最新版](https://github.com/CuberLuo/Streamlet/releases/latest) · [更新记录](CHANGELOG.md)
+[v2.4.1 发布页](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.1) · [最新版](https://github.com/CuberLuo/Streamlet/releases/latest) · [更新记录](CHANGELOG.md)
 
 ## 使用
 
@@ -42,10 +42,10 @@
 
 ```powershell
 .\build.ps1
-.\dist\Streamlet-2.4.0-Lite.exe
+.\dist\Streamlet-2.4.1-Lite.exe
 ```
 
-v2.4.0 将核心逻辑与 WPF 界面、进程管理和文件存储分层。Python 下载进程也将媒体解析、选项配置和事件上报拆分为独立模块。将 Python 3.11+ 加入 PATH 后，运行 [`.\scripts\test.ps1`](scripts/test.ps1) 检查各层依赖，并执行下载会话、队列和传输等回归测试。
+拾流将核心逻辑与 WPF 界面、进程管理和文件存储分层。Python 下载进程也将媒体解析、选项配置和事件上报拆分为独立模块。将 Python 3.11+ 加入 PATH 后，运行 [`.\scripts\test.ps1`](scripts/test.ps1) 检查各层依赖，并执行下载会话、队列和传输等回归测试。
 
 [完整构建与测试步骤](docs/BUILD.md) · [架构与代码审查](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md)
 

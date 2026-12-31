@@ -6,18 +6,18 @@ Streamlet is a native Windows desktop downloader built on [yt-dlp](https://githu
 
 ![Streamlet in light mode with a sample download](docs/en-light.png)
 
-## Download v2.4.0
+## Download v2.4.1
 
 Both editions require Windows 10 or 11 x64 and .NET Framework 4.8.
 
 | Download | Requirements |
 | --- | --- |
-| [Full](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Full.exe) | Includes Python, Node.js, FFmpeg and ffprobe. Streamlet unpacks them into its local data folder on first launch. |
-| [Lite](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Lite.exe) | Requires Python 3.11+. Install FFmpeg and ffprobe for merging, conversion and audio export. Some videos also require a compatible Node.js or Deno runtime. Add the tools to PATH or put them in `tools` next to the executable. |
+| [Full](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Full.exe) | Includes Python, Node.js, FFmpeg and ffprobe. Streamlet unpacks them into its local data folder on first launch. |
+| [Lite](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Lite.exe) | Requires Python 3.11+. Install FFmpeg and ffprobe for merging, conversion and audio export. Some videos also require a compatible Node.js or Deno runtime. Add the tools to PATH or put them in `tools` next to the executable. |
 
-In **v2.4.0**, each download has its own session. After you pause or retry a download, Streamlet ignores late progress and completion messages from the previous process. It also writes settings and download history to a temporary file before replacing the existing file.
+**v2.4.1** adds a [startup animation](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Startup.mp4). Click or press Esc to skip. To turn it off, clear **Enable** under **Settings → Appearance and storage → Startup animation** and save your settings.
 
-[v2.4.0 release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [Latest release](https://github.com/CuberLuo/Streamlet/releases/latest) · [Changelog](CHANGELOG.md)
+[v2.4.1 release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.1) · [Latest release](https://github.com/CuberLuo/Streamlet/releases/latest) · [Changelog](CHANGELOG.md)
 
 ## Get started
 
@@ -32,10 +32,10 @@ Run these commands from the repository root in PowerShell 5.1 or later to build 
 
 ```powershell
 .\build.ps1
-.\dist\Streamlet-2.4.0-Lite.exe
+.\dist\Streamlet-2.4.1-Lite.exe
 ```
 
-In v2.4.0, the core logic is separate from the WPF interface, process management and file storage. The Python worker now uses separate modules for media inspection, options and event reporting. With Python 3.11+ on PATH, run [`.\scripts\test.ps1`](scripts/test.ps1) to check layer dependencies and run regression tests for download sessions, queue handling and transfers.
+The core logic is separate from the WPF interface, process management and file storage. The Python worker now uses separate modules for media inspection, options and event reporting. With Python 3.11+ on PATH, run [`.\scripts\test.ps1`](scripts/test.ps1) to check layer dependencies and run regression tests for download sessions, queue handling and transfers.
 
 [Build and test guide](docs/BUILD.md) · [Architecture review (Chinese)](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)
 

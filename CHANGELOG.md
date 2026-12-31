@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.1
+
+[GitHub Release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.1) · [动画预览 / Preview](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Startup.mp4)
+
+- 新增深浅主题启动动画。播放时在后台准备下载引擎，点击或按 Esc 即可跳过动画。在「设置 → 外观与存储」可单独关闭。关闭 Windows 动画或启用高对比度时自动跳过。
+- Added a startup animation for both themes while the engine initializes in the background. Click or press Esc to skip. Turn it off under Settings → Appearance and storage. Windows high contrast and disabled animations are respected.
+- 新增深淺主題啟動動畫。播放時會在背景準備下載引擎，點按或按 Esc 即可略過動畫。在「設定 → 外觀與儲存」可單獨關閉。關閉 Windows 動畫或啟用高對比時會自動略過。
+
 ## 2.4.0
 
 [GitHub Release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [架构与代码审查](docs/ARCHITECTURE.md) · [Build and test](docs/BUILD.md)

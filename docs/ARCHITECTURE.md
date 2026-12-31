@@ -1,4 +1,4 @@
-# 拾流 v2.4.0 架构与代码审查
+# 拾流 v2.4.1 架构与代码审查
 
 拾流由一个 WPF 桌面进程和按需启动的 Python 子进程组成。每次解析或下载都使用独立进程。桌面端管理队列和历史，Python 负责调用 yt-dlp、传输媒体和处理输出文件。
 
@@ -16,6 +16,10 @@
 | `src/worker` | `worker.py` 分派任务，`media_probe.py` 提取媒体信息，`worker_options.py` 生成 yt-dlp 选项，`worker_events.py` 输出事件。`segments.py` 选择传输方式并观察分片进度。 |
 
 启动时，`Shell` 读取本地快照并选择语言。`Engine.Init` 在 Lite 版调用 `ToolDiscovery` 查找工具，在 Full 版调用 `RuntimeDeployment` 部署内置工具。两个版本都将嵌入的 Python 脚本、wheel 和 `src/locales` 语言文件释放到本地运行目录。
+
+### 启动动画
+
+启动时读取独立的 `StartupAnimation` 偏好。启用动画且 Windows 允许时，`Shell` 在后台运行 `Engine.Init`。`Desktop/Startup/StartupScene.cs` 在主窗口内绘制箭头、涟漪及文字。引擎初始化结束后，图标沿弧线移动到侧栏实际位置。用户可以点击或按 Esc 跳过动画，初始化尚未结束时保留准备提示。动画完成或窗口关闭时，`Shell.Startup.cs` 移除临时图层并取消渲染与输入事件订阅。禁用动画或使用高对比度时沿用同步初始化流程。
 
 ## 任务生命周期
 
