@@ -56,12 +56,19 @@ public partial class Shell
             controls.OfType<Button>().Single(c => AutomationProperties.GetName(c) == Locale.Text("settings.save"));
         drop.SelectedIndex = Array.IndexOf(Locale.Codes, target);
         save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if (Engine.Read().P.Language != target || Locale.Code != target ||
+        if (LibraryStore.Read().P.Language != target || Locale.Code != target ||
             headerTitle.Text != Locale.Text("nav.settings"))
             throw new Exception("Language did not persist: " + target);
         timeout.Stop();
         notice.Visibility = Visibility.Collapsed;
         Snapshot("settings");
+        var grips = ChildrenOf(main).OfType<Border>().Where(b => b.Name == "Grip" && b.IsVisible).ToArray();
+        if (grips.Length < 1 || grips.Any(b => b.ActualWidth > 6 || b.ActualWidth < 3))
+            throw new Exception("Scrollbar width");
+        var conn = ChildrenOf(main).OfType<ComboBox>().Single(c => AutomationProperties.GetName(c) ==
+                                                                   Locale.Text("settings.connections"));
+        if (NetworkSettings.Connections[conn.SelectedIndex] != 16 || conn.Items.Count != 9)
+            throw new Exception("HTTP selector");
         if (!Engine.Ready)
             throw new Exception(Engine.InitIssue);
         if (Engine.Full && !Engine.Python.StartsWith(Engine.Root))
@@ -115,19 +122,22 @@ public partial class Shell
         job.Title = "Mountains at sunrise  ·  4K";
         job.State = "run";
         job.Expanded = true;
-        SegmentEvent(job,
-                     new Event { kind = "segments", group = "1", track = "track.media", method = "Range", count = 12 });
+        SegmentEvent(job, new Event { kind = "segments", group = "1", track = "track.media", method = "Range",
+                                      count = 12, size = 48 * 1048576, limit = 8 });
         var rows = new List<Piece>();
-        for (int j = 1; j <= 6; j++)
+        for (int j = 1; j <= 12; j++)
         {
-            var sent = new int[] { 4194304, 4194304, 2516582, 3271557, 1048576, 1593835 }[j - 1];
-            rows.Add(new Piece { index = j, got = sent, total = 4194304, speed = j <= 2 ? 0 : 325621 + j * 88651,
-                                 state = j <= 2 ? "done" : "active" });
+            var sent = new int[] { 4194304, 4194304, 2516582, 3271557, 1048576, 1593835,
+                                   1283456, 2640301, 4194304, 4194304, 4194304, 4194304 }[j - 1];
+            bool completed = j <= 2 || j > 8;
+            rows.Add(new Piece { index = j, start = (j - 1) * 4194304, got = sent, total = 4194304,
+                                 speed = completed ? 0 : 325621 + j * 88651, state = completed ? "done" : "active" });
         }
         SegmentEvent(job, new Event { kind = "parts", group = "1", count = 12, parts = rows.ToArray() });
-        job.Percent = 33.4;
+        job.Percent = 100.0 * rows.Sum(r => r.got) / (48 * 1048576);
         job.PhaseKey = "status.downloading";
-        job.ProgressText = "33.4%   ·   16.0 MB / 48.0 MB   ·   2.8 MB/s";
+        job.ProgressText = job.Percent.ToString("0.0") + "%   ·   " + Bytes(rows.Sum(r => r.got)) +
+                           " / 48.0 MB   ·   " + Bytes(rows.Sum(r => r.speed)) + "/s";
         lib.Items.Add(job);
         Refresh();
         Snapshot("segments");
@@ -169,6 +179,40 @@ public partial class Shell
 public class QA
 {
     public static bool Screenshots;
+    static void PolicyChecks()
+    {
+        Directory.CreateDirectory(Engine.Root);
+        File.WriteAllText(Engine.Store, "{\"P\":{\"Fragments\":4},\"Items\":[{\"State\":\"run\"}]}");
+        var previous = LibraryStore.Read();
+        if (previous.P.HttpConnections != 16 || previous.P.Fragments != 8 || previous.Items.Single().State != "pause")
+            throw new Exception("Default migration");
+        File.WriteAllText(Engine.Store, "{\"P\":{\"Fragments\":6},\"Items\":[]}");
+        var profile = LibraryStore.Read().P;
+        if (profile.HttpConnections != 6 || profile.Fragments != 6)
+            throw new Exception("Legacy preference");
+        profile.HttpConnections = 4;
+        profile.Fragments = 4;
+        LibraryStore.Save(new Library { P = profile });
+        var current = LibraryStore.Read().P;
+        if (current.Fragments != 4 || current.HttpConnections != 4)
+            throw new Exception("Explicit setting overwritten");
+        var oldest = new Media { Url = "https://example.org/1", Folder = @"C:\Videos" };
+        var newest = new Media { Url = "https://example.org/2" };
+        var active = new Media { Url = "https://example.org/3", State = "run" };
+        var list = new[] { newest, oldest, active };
+        if (QueuePolicy.Next(list, 2).Single() != oldest || QueuePolicy.Next(list, 1).Length != 0)
+            throw new Exception("FIFO or slot limit");
+        var other = new Media { Url = oldest.Url, Folder = @"c:\VIDEOS\" };
+        if (!QueuePolicy.Conflicts(list, other, false))
+            throw new Exception("Equivalent folder");
+        oldest.State = "pause";
+        if (QueuePolicy.Conflicts(list, other, false) || !QueuePolicy.Conflicts(list, other, true))
+            throw new Exception("Pause collision");
+        oldest.State = "done";
+        if (!QueuePolicy.HasCompleted(list, other, x => true) || QueuePolicy.HasCompleted(list, other, x => false))
+            throw new Exception("Duplicate detection");
+        Console.WriteLine("PASS queue policy and profile migration");
+    }
     [STAThread]
     public static int Main(string[] args)
     {
@@ -176,6 +220,10 @@ public class QA
         {
             Screenshots = args.Contains("--screenshots");
             Engine.Root = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "qa-" + Guid.NewGuid().ToString("N"));
+            PolicyChecks();
+            if (args.Contains("--policy"))
+                return 0;
+            Engine.Root = Path.Combine(Engine.Root, "ui");
             var app = new Application();
             var w = new Shell {
                 ShowInTaskbar = false, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual,

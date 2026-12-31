@@ -17,14 +17,14 @@ using System.Windows.Automation;
 using Shape = System.Windows.Shapes.Path;
 using Forms = System.Windows.Forms;
 
-[assembly:AssemblyTitle("Streamlet 2.2")]
+[assembly:AssemblyTitle("Streamlet 2.3")]
 [assembly:AssemblyCompany("CuberLuo")]
 [assembly:AssemblyCopyright("© CuberLuo")]
 [assembly:AssemblyMetadata("Author", "CuberLuo")]
 [assembly:AssemblyProduct("Streamlet")]
 [assembly:AssemblyDescription("A native Windows video downloader powered by yt-dlp")]
-[assembly:AssemblyVersion("2.2.0.0")]
-[assembly:AssemblyFileVersion("2.2.0.0")]
+[assembly:AssemblyVersion("2.3.0.0")]
+[assembly:AssemblyFileVersion("2.3.0.0")]
 namespace Streamlet
 {
 public partial class Shell : Window
@@ -223,7 +223,7 @@ public partial class Shell : Window
     Action dismiss;
     public Shell()
     {
-        lib = Engine.Read();
+        lib = LibraryStore.Read();
         Locale.Select(P.Language);
         P.Language = Locale.Code;
         Engine.Init();
@@ -400,7 +400,7 @@ public partial class Shell : Window
     {
         try
         {
-            Engine.Save(lib);
+            LibraryStore.Save(lib);
         }
         catch (Exception ex)
         {

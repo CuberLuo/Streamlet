@@ -8,7 +8,7 @@ Use a Windows x64 machine with .NET Framework 4.8 and Windows PowerShell 5.1 or 
 .\build.ps1
 ```
 
-The output is `dist\Streamlet-2.2.0-Lite.exe`. The first build needs network access to PyPI. The script caches two versioned wheels as `src\engine.whl` and `src\ejs.whl`. It checks the SHA-256 digest of each cached or downloaded file on every build. For an offline build, copy the matching wheels into these locations first. If verification fails, check the package against the pinned upstream version before replacing the cached file.
+The output is `dist\Streamlet-2.3.0-Lite.exe`. The first build needs network access to PyPI. The script caches two versioned wheels as `src\engine.whl` and `src\ejs.whl`. It checks the SHA-256 digest of each cached or downloaded file on every build. For an offline build, copy the matching wheels into these locations first. If verification fails, check the package against the pinned upstream version before replacing the cached file.
 
 Lite uses Python 3.11+ and searches the adjacent `tools` folder and PATH. It also checks registered Python installations. Use a complete Python installation that includes its standard library. FFmpeg and ffprobe must be in the same folder. For sites requiring JavaScript, install a [runtime supported by yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/EJS). Restart Streamlet to refresh tool detection.
 
@@ -27,7 +27,7 @@ python scripts\bundle.py --ffmpeg .\vendor\ffmpeg\bin --node .\vendor\node --out
 
 The packaging script downloads the pinned CPython package if absent and verifies its SHA-256 digest. It uses local Node.js and FFmpeg files as supplied, including every DLL in the FFmpeg directory. Verify those downloads and keep their directories clean. Update the component notice and runtime cache version if changing these dependencies.
 
-The output is `dist\Streamlet-2.2.0-Full.exe`. The first launch extracts its private runtime under `%LOCALAPPDATA%\Streamlet\runtime`. The program uses the Windows .NET Framework and runs without administrator privileges.
+The output is `dist\Streamlet-2.3.0-Full.exe`. The first launch extracts its private runtime under `%LOCALAPPDATA%\Streamlet\runtime`. The program uses the Windows .NET Framework and runs without administrator privileges.
 
 ## Verification
 
@@ -35,6 +35,7 @@ Run the Lite build first to populate the wheel cache. The transfer tests start l
 
 ```powershell
 python -X utf8 tests\locales_test.py
+python -X utf8 tests\ranges_test.py
 python -X utf8 tests\resume_test.py
 python -X utf8 tests\smoke_test.py
 .\build.ps1 -Check .\tests\Interface.cs
@@ -46,6 +47,7 @@ Pass `-Runtime .\build\runtime.zip` alongside `-Check` to exercise the bundled r
 | Check | Coverage |
 | --- | --- |
 | `locales_test.py` | Duplicate keys, missing translations, placeholder parity, default language and fallback |
+| `ranges_test.py` | Adaptive allocation, offset coverage, older caches, HTTP/1.1 reuse, throttling and changed resources |
 | `resume_test.py` | HTTP ranges, partial file reuse, mismatched data, strict mode, single-connection fallback and restart in another language |
 | `smoke_test.py` | Metadata, eight export modes, subtitle conversion and HLS segment events |
-| `Interface.cs` | Real WPF controls, saving languages, navigation, batch paste, theme changes, dialogs and the embedded worker |
+| `Interface.cs` | Queue and settings migration (`--policy` for headless checks), real WPF controls, saving languages, navigation, batch paste, theme changes, dialogs and the embedded worker |

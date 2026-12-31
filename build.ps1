@@ -20,14 +20,16 @@ try {
         "/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll",
         '/r:System.IO.Compression.dll','/r:Microsoft.VisualBasic.dll','/r:System.Xaml.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:System.Core.dll','/r:System.Drawing.dll',
         '/resource:logo.ico,logo.ico','/resource:Theme.xaml,Theme.xaml','/resource:worker.py,worker.py','/resource:segments.py,segments.py',
+        '/resource:range_plan.py,range_plan.py','/resource:range_cache.py,range_cache.py',
+        '/resource:range_http.py,range_http.py','/resource:range_transfer.py,range_transfer.py',
         '/resource:localize.py,localize.py','/resource:locales\zh-CN.json,zh-CN.json',
         '/resource:locales\zh-TW.json,zh-TW.json','/resource:locales\en.json,en.json',
         '/resource:engine.whl,engine.whl','/resource:ejs.whl,ejs.whl')
     $edition="Lite"
     if ($Runtime) { $edition="Full"; $flags += @('/define:FULL',"/resource:$Runtime,runtime.zip") }
     if ($Check) { $flags += @('/target:exe','/main:Streamlet.QA',"/out:$OutDir\QA.exe") }
-    else { $flags += @('/target:winexe',"/out:$OutDir\Streamlet-2.2.0-$edition.exe") }
-    $flags += @('Locale.cs','Engine.cs','UI.cs','Jobs.cs','Screens.cs','Design.cs','Transfers.cs','Cleanup.cs')
+    else { $flags += @('/target:winexe',"/out:$OutDir\Streamlet-2.3.0-$edition.exe") }
+    $flags += @('Locale.cs','Engine.cs','Runner.cs','Models.cs','QueuePolicy.cs','LibraryStore.cs','UI.cs','Jobs.cs','Screens.cs','Design.cs','Transfers.cs','Cleanup.cs')
     if ($Check) { $flags += $Check }
     & "$fx\csc.exe" @flags
     if ($LASTEXITCODE -ne 0) {throw 'Build failed'}

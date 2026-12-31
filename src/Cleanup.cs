@@ -13,7 +13,7 @@ public partial class Shell
 {
     static readonly Regex SegmentFolder = new Regex(@"^\.streamlet-[a-f0-9]{24}$", RegexOptions.CultureInvariant);
     static readonly Regex SegmentFile =
-        new Regex(@"^(?:[0-9]{5,9}\.part|joining\.tmp|seeding\.tmp)$", RegexOptions.CultureInvariant);
+        new Regex(@"^(?:[0-9]{5,9}\.part|r[0-9]{1,19}\.part|joining\.tmp|seeding\.tmp)$", RegexOptions.CultureInvariant);
     static readonly Regex LegacyPartial =
         new Regex(@"^.+ \[[^\[\]\\/:]+?\] " +
                   @"\[(?:MP4|MKV|MP3|M4A|FLAC|WAV|原音|原格式)(?:-\d+[pk])?\](?:\.f[\w-]+)?\.(?:mp4|m4a|m4v|mkv|webm|" +

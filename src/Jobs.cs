@@ -329,17 +329,12 @@ public partial class Shell
         int n = 0, existing = 0;
         foreach (var item in jobs)
         {
-            if (lib.Items.Any(j => j.State == "done" && j.Url == item.Url && j.Mode == item.Mode &&
-                                   j.Quality == item.Quality && j.Folder == item.Folder && j.Sub == item.Sub &&
-                                   j.Cover == item.Cover && j.AutoSub == item.AutoSub && j.Naming == item.Naming &&
-                                   File.Exists(j.File)))
+            if (QueuePolicy.HasCompleted(lib.Items, item, File.Exists))
             {
                 existing++;
                 continue;
             }
-            if (!Valid(item.Url) || lib.Items.Any(j => j.Url == item.Url && j.Mode == item.Mode &&
-                                                       j.Quality == item.Quality && j.Folder == item.Folder &&
-                                                       (j.State == "run" || j.State == "pause" || j.State == "wait")))
+            if (!Valid(item.Url) || QueuePolicy.Conflicts(lib.Items, item, true))
                 continue;
             lib.Items.Insert(0, item);
             n++;
@@ -359,8 +354,7 @@ public partial class Shell
     {
         if (closing)
             return;
-        int slots = P.Parallel - lib.Items.Count(x => x.State == "run");
-        foreach (var m in lib.Items.Where(x => x.State == "wait").Reverse().Take(Math.Max(0, slots)).ToArray())
+        foreach (var m in QueuePolicy.Next(lib.Items, P.Parallel))
             Start(m);
         Save();
         Refresh();
@@ -462,8 +456,7 @@ public partial class Shell
     }
     void Resume(Media m)
     {
-        if (lib.Items.Any(x => x != m && (x.State == "run" || x.State == "wait") && x.Url == m.Url &&
-                               x.Mode == m.Mode && x.Quality == m.Quality && x.Folder == m.Folder))
+        if (QueuePolicy.Conflicts(lib.Items, m, false))
         {
             Toast(Locale.Text("queue.alreadyRunning"));
             return;
@@ -474,9 +467,9 @@ public partial class Shell
     }
     void Group()
     {
-        if (page == 0 && lib.Items.Any(m => m.State == "run" || m.State == "wait"))
+        if (page == 0 && lib.Items.Any(QueuePolicy.Occupied))
         {
-            foreach (var m in lib.Items.Where(x => x.State == "run" || x.State == "wait"))
+            foreach (var m in lib.Items.Where(QueuePolicy.Occupied))
                 Stop(m, "pause");
         }
         else
@@ -484,8 +477,7 @@ public partial class Shell
             foreach (var m in lib.Items.Where(x => page == 0 ? x.State == "pause"
                                                              : x.State == "fail" || x.State == "cancel"))
             {
-                if (!lib.Items.Any(x => x != m && (x.State == "run" || x.State == "wait") && x.Url == m.Url &&
-                                        x.Mode == m.Mode && x.Quality == m.Quality && x.Folder == m.Folder))
+                if (!QueuePolicy.Conflicts(lib.Items, m, false))
                     m.State = "wait";
             }
         }
@@ -745,7 +737,7 @@ public partial class Shell
         closing = true;
         if (probe != null)
             probe.Stop();
-        foreach (var item in lib.Items.Where(x => x.State == "run" || x.State == "wait"))
+        foreach (var item in lib.Items.Where(QueuePolicy.Occupied))
             Stop(item, "pause");
         Save();
     }

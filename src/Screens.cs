@@ -349,7 +349,14 @@ public partial class Shell
                                      Locale.Text("tasks.four") },
                              P.Parallel - 1, 196);
         Setting(net, Locale.Text("settings.concurrent"), Locale.Text("settings.concurrentHint"), parallel);
-        int[] nums = { 1, 2, 4, 6, 8, 12, 16 };
+        var limits = NetworkSettings.Connections;
+        var connections =
+            Combo(limits.Select(x => x == 1 ? Locale.Text("parts.single") : Locale.Text("settings.connectionCount", x))
+                      .ToArray(),
+                  Array.IndexOf(limits, P.HttpConnections), 196);
+        AutomationPropertiesName(connections, Locale.Text("settings.connections"));
+        Setting(net, Locale.Text("settings.connections"), Locale.Text("settings.connectionsHint"), connections);
+        var nums = NetworkSettings.Fragments;
         var frag =
             Combo(nums.Select(x => x == 1 ? Locale.Text("settings.oneSegment") : x + Locale.Text("settings.segments"))
                       .ToArray(),
@@ -389,10 +396,10 @@ public partial class Shell
                         proxy.Focus();
                         return;
                     }
-                    if (force.SelectedIndex == 1 && nums[frag.SelectedIndex] < 2)
+                    if (force.SelectedIndex == 1 && limits[connections.SelectedIndex] < 2)
                     {
                         Toast(Locale.Text("settings.parallelError"));
-                        frag.Focus();
+                        connections.Focus();
                         return;
                     }
                     P.ForceRange = force.SelectedIndex == 1;
@@ -400,6 +407,7 @@ public partial class Shell
                     P.Proxy = txt;
                     P.Limit = value;
                     P.Naming = naming.SelectedIndex;
+                    P.HttpConnections = limits[connections.SelectedIndex];
                     P.Fragments = nums[frag.SelectedIndex];
                     P.Parallel = parallel.SelectedIndex + 1;
                     if (language.SelectedIndex >= 0 && language.SelectedIndex != Locale.Index)
@@ -451,6 +459,7 @@ public partial class Shell
                                      new[] { Locale.Text("help.formatTitle"), Locale.Text("help.format") },
                                      new[] { Locale.Text("help.duplicateTitle"), Locale.Text("help.duplicate") },
                                      new[] { Locale.Text("help.segmentsTitle"), Locale.Text("help.segments") },
+                                     new[] { Locale.Text("help.dynamicTitle"), Locale.Text("help.dynamic") },
                                      new[] { Locale.Text("help.resumeTitle"), Locale.Text("help.resume") },
                                      new[] { Locale.Text("help.singleTitle"), Locale.Text("help.single") },
                                      new[] { Locale.Text("help.pauseTitle"), Locale.Text("help.pause") },

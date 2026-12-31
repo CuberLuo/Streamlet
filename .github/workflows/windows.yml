@@ -25,5 +25,9 @@ jobs:
         run: ./build.ps1
       - name: Compile interface checks
         run: ./build.ps1 -Check ./tests/Interface.cs
+      - name: Check queue order and old settings
+        run: ./dist/QA.exe --policy
+      - name: Check adaptive ranges and HTTP connection reuse
+        run: python -X utf8 tests/ranges_test.py
       - name: Verify HTTP transfers and resume
         run: python -X utf8 tests/resume_test.py

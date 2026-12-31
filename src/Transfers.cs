@@ -23,6 +23,7 @@ public partial class Shell
             var t = new Transfer {
                 Key = e.group,     TrackKey = e.track ?? "track.media",
                 Method = e.method, Count = e.count,
+                Limit = e.limit,   Size = e.size,
                 Prefix = e.prefix, Reason = (e.text ?? "") + (e.reused > 0 ? " " + Bytes(e.reused) : "")
             };
             if (m.Streams.Count > 0 && m.Streams.Last().TrackKey == t.TrackKey && t.Method == "HTTP" &&
@@ -44,6 +45,8 @@ public partial class Shell
             if (t == null || e.parts == null)
                 return;
             t.Count = Math.Max(t.Count, e.count);
+            if (e.limit > 0)
+                t.Limit = e.limit;
             foreach (var p in e.parts)
                 if (p.index > 0)
                     t.Rows[p.index] = p;
@@ -111,6 +114,15 @@ public partial class Shell
                                   : Math.Min(Data.Count,
                                              1 + (int)(e.GetPosition(this).X * Data.Count / Math.Max(1, ActualWidth)));
                 var p = Data.At(i);
+                if (Index == 0 && Data.Size > 0 && Data.Method == "Range")
+                {
+                    long offset = (long)(Data.Size * e.GetPosition(this).X / Math.Max(1, ActualWidth));
+                    p = Data.Rows.Values.FirstOrDefault(piece => piece.start <= offset &&
+                                                                 offset < piece.start + piece.total);
+                    if (p == null)
+                        return;
+                    i = p.index;
+                }
                 ToolTip = Locale.Text("parts.number", i) + "     " + PieceState(p, Task.State) + "     " +
                           FractionLabel(p) + "     " + Volume(p);
             };
@@ -120,6 +132,28 @@ public partial class Shell
             base.OnRender(dc);
             if (Data == null || Data.Count < 1 || ActualWidth <= 0 || ActualHeight <= 0)
                 return;
+            if (Index == 0 && Data.Size > 0 && Data.Method == "Range")
+            {
+                // A split changes a live segment's endpoint. Draw its byte interval, not an equal-width cell.
+                dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
+                double scale = ActualWidth / Data.Size;
+                foreach (var p in Data.Rows.Values)
+                {
+                    double span = p.total * scale;
+                    double left = p.start * scale;
+                    double barWidth = Math.Max(0, span - Math.Min(3, span * .10));
+                    if (barWidth <= 0)
+                        continue;
+                    double corner = Math.Min(Math.Min(3, ActualHeight / 2), barWidth / 2);
+                    dc.DrawRoundedRectangle(B(p.state == "active" ? "#D2DFF9" : "#E6EDFA"), null,
+                                            new Rect(left, 0, barWidth, ActualHeight), corner, corner);
+                    double fill = barWidth * Fraction(p);
+                    if (fill > 0)
+                        dc.DrawRoundedRectangle(B(PieceColor(p)), null, new Rect(left, 0, fill, ActualHeight),
+                                                Math.Min(corner, fill / 2), corner);
+                }
+                return;
+            }
             int n = Index > 0 ? 1 : Data.Count;
             int cells = Math.Min(n, Math.Max(1, (int)(ActualWidth / 4.5)));
             double step = ActualWidth / cells, gap = cells == 1 ? 0 : Math.Min(4, step * .16);
@@ -230,11 +264,14 @@ public partial class Shell
             strip.Data = t;
             strip.InvalidateVisual();
             type.Text = Protocol(t) + (m.Streams.Count > 1 ? " · " + t.Track : "");
-            summary.Text = t.Method == "HTTP" ? Locale.Text("parts.single")
-                                              : t.Done + " / " + t.Count + Locale.Text("parts.finished") +
-                                                    (m.State == "run" && t.Active > 0
-                                                         ? "     ·     " + t.Active + Locale.Text("parts.running")
-                                                         : "");
+            summary.Text =
+                t.Method == "HTTP"
+                    ? Locale.Text("parts.single")
+                    : t.Done + " / " + t.Count + Locale.Text("parts.finished") +
+                          (m.State == "run" && t.Active > 0
+                               ? "   ·   " + (t.Limit > 0 ? Locale.Text("parts.connections", t.Active, t.Limit)
+                                                          : t.Active + Locale.Text("parts.running"))
+                               : "");
             if (!String.IsNullOrWhiteSpace(t.Reason))
                 summary.Text += "    ·    " + t.Reason;
             summary.ToolTip = summary.Text;

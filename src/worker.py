@@ -138,7 +138,16 @@ def run(job):
 
     from segments import install
 
-    install(emit, strict=bool(job.get("ForceRange")))
+    from range_plan import DEFAULT_CONNECTIONS
+
+    native = max(1, min(16, int(job.get("Fragments", 8))))
+    install(
+        emit,
+        strict=bool(job.get("ForceRange")),
+        connections=job.get(
+            "HttpConnections", job.get("Fragments", DEFAULT_CONNECTIONS)
+        ),
+    )
     mode = job["Mode"]
     quality = job.get("Quality", 0)
     audio = mode in ("MP3", "M4A", "WAV", "FLAC", "Audio")
@@ -193,7 +202,7 @@ def run(job):
         continuedl=True,
         overwrites=False,
         postprocessors=post,
-        concurrent_fragment_downloads=job.get("Fragments", 4),
+        concurrent_fragment_downloads=native,
         ratelimit=(job.get("Limit") or 0) * 1024 or None,
         writethumbnail=bool(job.get("Cover")),
     )

@@ -11,8 +11,8 @@
 
 - `src/UI.cs`, `Screens.cs`, `Design.cs` and `Theme.xaml` define the shell, settings, dialogs and themes.
 - `src/Jobs.cs`, `Transfers.cs` and `Cleanup.cs` handle queue actions, segment progress and temporary data.
-- `src/Engine.cs` stores settings and launches one isolated Python worker per task.
-- `src/worker.py` communicates with WPF over JSON lines. `segments.py` observes HLS/DASH fragments and validates HTTP range transfers. Recheck those hooks whenever upgrading yt-dlp.
+- `src/Engine.cs` locates the runtime. `LibraryStore.cs` persists the queue, `QueuePolicy.cs` handles scheduling decisions and `Runner.cs` starts a separate worker per task.
+- `src/worker.py` communicates with WPF over JSON lines. `segments.py` observes HLS/DASH fragments and dispatches HTTP downloads. See the [architecture review](docs/ARCHITECTURE.md) for the range planner, transport and cache. Recheck those hooks whenever upgrading yt-dlp.
 - `src/Locale.cs` and `src/localize.py` read the same JSON catalogs.
 
 ## Translating

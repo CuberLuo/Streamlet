@@ -61,6 +61,7 @@ def check():
                 ForceRange=strict,
                 Fragments=4,
                 Language=language,
+                HttpConnections=16 if language == "en" else 4,
             )
             proc = subprocess.Popen(
                 [
