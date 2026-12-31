@@ -19,15 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Check locale keys and placeholders
-        run: python -X utf8 tests/locales_test.py
       - name: Build Lite
         run: ./build.ps1
-      - name: Compile interface checks
-        run: ./build.ps1 -Check ./tests/Interface.cs
-      - name: Check queue order and old settings
-        run: ./dist/QA.exe --policy
-      - name: Check adaptive ranges and HTTP connection reuse
-        run: python -X utf8 tests/ranges_test.py
-      - name: Verify HTTP transfers and resume
-        run: python -X utf8 tests/resume_test.py
+      - name: Check layers, translations, desktop policies and worker transfers
+        run: ./scripts/test.ps1

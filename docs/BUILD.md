@@ -1,53 +1,54 @@
-# Build and test Streamlet
+# Build and test Streamlet 2.4.0
 
-Use a Windows x64 machine with .NET Framework 4.8 and Windows PowerShell 5.1 or PowerShell 7. Run commands from the checkout root. The build calls the .NET Framework C# compiler and WPF assemblies in `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319`. It does not require Visual Studio.
+Run the commands from the repository root on Windows 10 or 11 x64 with .NET Framework 4.8 and Windows PowerShell 5.1 or PowerShell 7. The build uses the C# 5 compiler and WPF assemblies in `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319`. Visual Studio is optional.
 
-## Lite
+## Build Lite
 
 ```powershell
 .\build.ps1
+.\dist\Streamlet-2.4.0-Lite.exe
 ```
 
-The output is `dist\Streamlet-2.3.0-Lite.exe`. The first build needs network access to PyPI. The script caches two versioned wheels as `src\engine.whl` and `src\ejs.whl`. It checks the SHA-256 digest of each cached or downloaded file on every build. For an offline build, copy the matching wheels into these locations first. If verification fails, check the package against the pinned upstream version before replacing the cached file.
+The build downloads missing yt-dlp and yt-dlp-ejs wheels from PyPI. It checks both SHA-256 hashes on every build. For an offline build, put the exact wheels pinned in [build.ps1](../build.ps1) at `vendor\engine.whl` and `vendor\ejs.whl`, respectively. If a hash fails, verify the upstream version and replace the affected file.
 
-Lite uses Python 3.11+ and searches the adjacent `tools` folder and PATH. It also checks registered Python installations. Use a complete Python installation that includes its standard library. FFmpeg and ffprobe must be in the same folder. For sites requiring JavaScript, install a [runtime supported by yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/EJS). Restart Streamlet to refresh tool detection.
+To run Lite, install Python 3.11+ with its standard library. Keep `ffmpeg.exe` and `ffprobe.exe` together for media processing. Some sites also need a [supported Node.js or Deno release](https://github.com/yt-dlp/yt-dlp/wiki/EJS). Lite checks the `tools` folder beside the EXE, then PATH, and also checks registered Python installations. Restart Streamlet after installing tools.
 
-## Full
+## Run the tests
 
-The reference build uses a CPython 3.13.12 x64 package from NuGet, the Gyan FFmpeg 7.0.2 full shared Windows x64 distribution and Node.js 24.9.0 x64. See [dependencies and licenses](../THIRD_PARTY_NOTICES.md) for upstream sources.
+Install Python 3.11+ as `python` on PATH. The [Windows workflow](../.github/workflows/windows.yml) uses Python 3.13 on `windows-latest` for pull requests, pushes to `main` and manual runs. Reproduce it locally with these commands.
 
-1. Install Python 3.11+ on the build machine.
-2. Extract the trusted Windows distributions into separate folders. Point `--ffmpeg` to the folder containing `ffmpeg.exe`, `ffprobe.exe` and the shared DLLs. Its parent must contain `LICENSE` and `README.txt`. Point `--node` to the folder containing `node.exe` and `LICENSE`.
-3. Adjust the paths below. If both tools are on PATH, the explicit path options are optional.
+```powershell
+.\build.ps1
+.\scripts\test.ps1
+```
+
+The default suite checks that Domain, Contracts and Application compile without WPF or infrastructure. It tests shared translations, queue policies, session handling, settings migration, locked and damaged libraries, audio fallback, worker options, range transfers and resume behavior. Transfer tests use local HTTP servers and synthetic data.
+
+| Additional check | Command | Requirements and results |
+| --- | --- | --- |
+| WPF | `.\scripts\test.ps1 -UI` | A Windows desktop session. Exercises the controls, dialogs, themes and embedded worker in three languages. |
+| Screenshots | `.\scripts\test.ps1 -Screenshots` | Includes WPF checks and saves PNGs under `dist\qa-<id>\ui`. |
+| Media | `.\scripts\test.ps1 -Media` | Put FFmpeg with libx264 and AAC support and ffprobe on PATH. Checks metadata, eight export modes, subtitles and HLS events. |
+
+Combine switches as needed. Both scripts accept `-OutDir` to change the default `dist` output directory. To run just the desktop checks, compile the files in `tests\desktop` and run the resulting console program.
+
+```powershell
+.\build.ps1 -Check .\tests\desktop\Interface.cs
+.\dist\QA.exe --policy
+```
+
+Omit `--policy` to include WPF, or use `--screenshots` to capture the views. QA uses an isolated profile under the output directory.
+
+## Package and test Full
+
+Use the [reference Windows x64 distributions](../THIRD_PARTY_NOTICES.md) of Gyan FFmpeg 7.0.2 full shared and Node.js 24.9.0. Extract them into separate directories. The FFmpeg `bin` directory must contain both executables and the shared DLLs, with `LICENSE` and `README.txt` in its parent. Keep Node's `LICENSE` beside `node.exe`.
 
 ```powershell
 python scripts\bundle.py --ffmpeg .\vendor\ffmpeg\bin --node .\vendor\node --out .\build\runtime.zip --python .\build\cpython.nupkg
 .\build.ps1 -Runtime .\build\runtime.zip
+.\scripts\test.ps1 -Runtime .\build\runtime.zip -UI
 ```
 
-The packaging script downloads the pinned CPython package if absent and verifies its SHA-256 digest. It uses local Node.js and FFmpeg files as supplied, including every DLL in the FFmpeg directory. Verify those downloads and keep their directories clean. Update the component notice and runtime cache version if changing these dependencies.
+Adjust the input paths or omit `--ffmpeg` and `--node` to use PATH. The packager downloads CPython 3.13.12 x64 from NuGet if absent and verifies its SHA-256 hash. Verify the local Node.js and FFmpeg files yourself. The packager includes every DLL in the FFmpeg directory. When changing dependencies, update the component notices and the tools cache version in [RuntimeDeployment.cs](../src/Infrastructure/Runtime/RuntimeDeployment.cs).
 
-The output is `dist\Streamlet-2.3.0-Full.exe`. The first launch extracts its private runtime under `%LOCALAPPDATA%\Streamlet\runtime`. The program uses the Windows .NET Framework and runs without administrator privileges.
-
-## Verification
-
-Run the Lite build first to populate the wheel cache. The transfer tests start local HTTP servers and use synthetic data. The smoke test also needs FFmpeg with libx264, AAC and ffprobe on PATH.
-
-```powershell
-python -X utf8 tests\locales_test.py
-python -X utf8 tests\ranges_test.py
-python -X utf8 tests\resume_test.py
-python -X utf8 tests\smoke_test.py
-.\build.ps1 -Check .\tests\Interface.cs
-.\dist\QA.exe
-```
-
-Pass `-Runtime .\build\runtime.zip` alongside `-Check` to exercise the bundled runtime. Run the WPF checks in a Windows desktop session. `QA.exe --screenshots` also renders sample tasks. The test profile and optional PNGs are written to a new `dist\qa-<id>` directory. They can be removed after the run.
-
-| Check | Coverage |
-| --- | --- |
-| `locales_test.py` | Duplicate keys, missing translations, placeholder parity, default language and fallback |
-| `ranges_test.py` | Adaptive allocation, offset coverage, older caches, HTTP/1.1 reuse, throttling and changed resources |
-| `resume_test.py` | HTTP ranges, partial file reuse, mismatched data, strict mode, single-connection fallback and restart in another language |
-| `smoke_test.py` | Metadata, eight export modes, subtitle conversion and HLS segment events |
-| `Interface.cs` | Queue and settings migration (`--policy` for headless checks), real WPF controls, saving languages, navigation, batch paste, theme changes, dialogs and the embedded worker |
+`dist\Streamlet-2.4.0-Full.exe` extracts its private tools under `%LOCALAPPDATA%\Streamlet\runtime` on first launch. Use `-Runtime` with `-UI` or `-Screenshots` to test this bundle. The Python tests still use tools from PATH.

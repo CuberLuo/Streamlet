@@ -6,18 +6,29 @@
 
 ![深色主题下的分片下载进度，使用示例任务](docs/zh-CN-segments.png)
 
-[下载最新版（Windows x64）](https://github.com/CuberLuo/Streamlet/releases/latest) · [架构与代码审查](docs/ARCHITECTURE.md)
+## 下载 v2.4.0
+
+适用于 Windows 10 或 11 x64，需要 .NET Framework 4.8。
+
+| 下载 | 运行条件 |
+| --- | --- |
+| [Full 全内置版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Full.exe) | 内置 Python、Node.js、FFmpeg 和 ffprobe。首次启动时会将运行环境解压到本地数据目录。 |
+| [Lite 轻量版](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.0/Streamlet-2.4.0-Lite.exe) | 需要 Python 3.11+。合并、转码和音频导出需要 FFmpeg 与 ffprobe。部分内容还需要兼容的 Node.js 或 Deno。可将工具放在 EXE 同级的 `tools` 目录或加入 PATH。 |
+
+**v2.4.0** 为每次下载单独管理会话。暂停或重试后，旧进程延迟送达的进度和完成消息不会再改变当前任务的状态。保存设置和下载记录时，程序会先写好临时文件，再替换原文件。
+
+[v2.4.0 发布页](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [最新版](https://github.com/CuberLuo/Streamlet/releases/latest) · [更新记录](CHANGELOG.md)
 
 ## 使用
 
-1. 在 Windows 10 或 11 x64 上启动程序。首次打开默认为简体中文和深色模式。
+1. 运行下载的 EXE。首次打开默认为简体中文和深色模式。
 2. 粘贴你有权保存的公开视频链接。点击 **解析链接** 查看可用画质，或直接点击 **开始下载**。批量下载时每行一个链接，每批最多 100 条。
 3. 点击进度条展开 **分片详情**，查看每段的已下载字节数、进度和速度。存在多条流时，可以切换查看音视频轨道。
 4. 在 **设置 → 界面语言** 选择简体中文、繁體中文或 English，点击 **保存设置** 即时生效。网站标题和原始日志保留原文。
 
 ## 下载与续传
 
-- 支持 yt-dlp 可解析的公开链接，包括 X 和 YouTube。站点规则、网络环境和格式可用性会影响结果。
+- 公开链接能否下载取决于 yt-dlp 的解析结果、站点规则、网络环境和可用格式。
 - 可导出 MP4、MKV、原格式视频，以及 MP3、M4A、WAV、FLAC 或自动选择的音频。更多选项中可选字幕、封面和播放列表项目。
 - 支持 1–4 个任务同时下载。HTTP 直链默认每个文件最多 16 个连接，可选 1–32。空闲连接会接手等待中的区间，或对半分担最大的剩余区间。进度条按每段字节数绘制。
 - 自动模式下，小于 1 MiB 的文件和不支持 Range 的服务器使用单连接。HLS、DASH 按媒体清单下载，默认并发 8，最高 16。
@@ -25,21 +36,18 @@
 - 暂停或退出会保留临时数据。继续下载时会重新解析链接。旧 HTTP 断点通过抽样比对后可以转为并行下载，发现不一致时会保留原文件并停止。
 - **设置 → 下载临时文件** 可预览并将选中的临时文件移入回收站。移除历史记录会保留磁盘文件。
 
-## 从源码构建
+## 从源码构建与测试
 
-需要 Windows x64、.NET Framework 4.8 和 PowerShell 5.1 或更高版本。首次构建会从 PyPI 下载锁定版本的 yt-dlp 与 yt-dlp-ejs，校验 SHA-256 后嵌入程序。请在项目根目录运行。
+在项目根目录使用 PowerShell 5.1 或更高版本构建并启动 Lite。首次构建会从 PyPI 下载锁定版本的 yt-dlp 与 yt-dlp-ejs，校验 SHA-256 后嵌入程序。
 
 ```powershell
 .\build.ps1
-.\dist\Streamlet-2.3.0-Lite.exe
+.\dist\Streamlet-2.4.0-Lite.exe
 ```
 
-| 版本 | 运行条件 |
-| --- | --- |
-| Lite 轻量版 | Python 3.11+。合并、转码和音频导出需 FFmpeg 与 ffprobe。部分 YouTube 内容需要受支持的 Node.js 或 Deno。可把工具放在 EXE 同级的 `tools` 目录或加入 PATH。 |
-| Full 全内置版 | 内置私有 Python、Node.js、FFmpeg 和 ffprobe。首次启动会将运行环境解压至本地数据目录。 |
+v2.4.0 将核心逻辑与 WPF 界面、进程管理和文件存储分层。Python 下载进程也将媒体解析、选项配置和事件上报拆分为独立模块。将 Python 3.11+ 加入 PATH 后，运行 [`.\scripts\test.ps1`](scripts/test.ps1) 检查各层依赖，并执行下载会话、队列和传输等回归测试。
 
-[完整构建与测试步骤](docs/BUILD.md) · [更新记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
+[完整构建与测试步骤](docs/BUILD.md) · [架构与代码审查](docs/ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.md)
 
 ## 数据与许可
 

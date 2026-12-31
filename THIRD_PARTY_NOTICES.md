@@ -17,4 +17,4 @@ Before distributing a binary, review all included components, notices and corres
 
 ## Design credits
 
-The theme animation was inspired by [CuberLuo/toggleTheme](https://github.com/CuberLuo/toggleTheme). The WPF implementation lives in `src/Design.cs`. [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) was a visual reference for the desktop navigation.
+The theme animation was inspired by [CuberLuo/toggleTheme](https://github.com/CuberLuo/toggleTheme). See the [WPF theme transition](src/Desktop/Themes/Shell.ThemeTransition.cs) for Streamlet's implementation. [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) was a visual reference for the desktop navigation.

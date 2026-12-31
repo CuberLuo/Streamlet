@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.4.0
+
+[GitHub Release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.0) · [架构与代码审查](docs/ARCHITECTURE.md) · [Build and test](docs/BUILD.md)
+
+### 简体中文
+
+- 每次下载都有独立的会话。暂停、重试或完成后，程序会忽略旧进程延迟发来的进度和完成通知。
+- 保存配置和下载记录时，先写入临时文件，再替换 `library-v2.json`。检测到记录文件损坏时，先备份原文件，再创建空记录。
+- 将 C# 代码分为领域模型、消息契约、应用逻辑、基础设施和 WPF 界面五层。将 Python 下载进程中的媒体解析、选项配置和事件上报拆分为独立模块。
+- 新增核心层编译检查，以及下载会话、队列、输入校验、临时文件扫描和 Python 选项与事件的回归测试。运行 [`.\scripts\test.ps1`](scripts/test.ps1) 即可执行。
+
+### English
+
+- Each download has its own session. Streamlet ignores late progress and completion callbacks from a previous process after a pause, retry or completion.
+- Streamlet writes settings and download history to a temporary file before replacing `library-v2.json`. If it detects a damaged library, it backs up the file before starting with an empty library.
+- Organized the C# code into domain models, message contracts, application logic, infrastructure and the WPF interface. Split media inspection, option handling and event reporting into separate Python worker modules.
+- Added compilation checks for the core layers and regression tests for download sessions, queues, input validation, temporary file scans, and Python worker options and events. Run [`.\scripts\test.ps1`](scripts/test.ps1) to execute these checks.
+
+### 繁體中文
+
+- 每次下載都有獨立的工作階段。暫停、重試或完成後，程式會忽略舊程序延遲送達的進度和完成通知。
+- 儲存設定和下載記錄時，先寫入暫存檔，再取代 `library-v2.json`。偵測到記錄檔損毀時，先備份原檔，再建立空白記錄。
+- 將 C# 程式碼分為領域模型、訊息契約、應用程式邏輯、基礎設施和 WPF 介面五層。將 Python 下載程序中的媒體解析、選項設定和事件回報拆分為獨立模組。
+- 新增核心層編譯檢查，以及下載工作階段、佇列、輸入驗證、暫存檔掃描和 Python 選項與事件的回歸測試。執行 [`.\scripts\test.ps1`](scripts/test.ps1) 即可進行檢查。
+
 ## 2.3.0
 
 - Added dynamic HTTP range splitting, connection reuse on compatible direct links and concurrency backoff for busy servers.
