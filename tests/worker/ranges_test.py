@@ -149,23 +149,38 @@ class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def handle(self):
+        try:
+            super().handle()
+        except ConnectionResetError:
+            # Expected when a worker closes a connection after a range fails.
+            pass
+
     def do_GET(self):
+        if self.path.startswith("/native-"):
+            self.serve_manifest_or_fragment()
+            return
         match = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         data = self.server.data
         left = int(match[1]) if match else 0
         right = int(match[2]) if match and match[2] else len(data) - 1
         body = match and right - left > 4096
-        reject = False
+        reject = None
         if body:
             with self.server.guard:
                 self.server.times.append(time.monotonic())
                 self.server.calls.append((left, right, self.client_address[1]))
                 if self.path == "/busy.mp4" and len(self.server.calls) == 1:
-                    reject = True
+                    reject = 429
+                if left == 0 and self.path in ("/recover.mp4", "/exhausted.mp4"):
+                    zero_requests = sum(start == 0 for start, _, _ in self.server.calls)
+                    if zero_requests <= 3 or self.path == "/exhausted.mp4":
+                        reject = 500
         if reject:
-            self.send_response(429)
+            self.send_response(reject)
             self.send_header("Content-Length", "0")
-            self.send_header("Retry-After", "1")
+            if reject == 429:
+                self.send_header("Retry-After", "1")
             self.end_headers()
             return
         self.send_response(206 if match else 200)
@@ -183,6 +198,51 @@ class Fixture(BaseHTTPRequestHandler):
                     time.sleep(0.007)
         except OSError:
             self.close_connection = True
+
+    def serve_manifest_or_fragment(self):
+        name = self.path.rsplit("/", 1)[-1]
+        if name == "video.m3u8":
+            body = (
+                b"#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:1\n"
+                b"#EXTINF:1,\na.ts\n#EXTINF:1,\nb.ts\n#EXT-X-ENDLIST\n"
+            )
+            content_type = "application/vnd.apple.mpegurl"
+        elif name == "video.mpd":
+            body = (
+                b'<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" '
+                b'mediaPresentationDuration="PT2S" minBufferTime="PT1S">'
+                b'<Period><AdaptationSet mimeType="video/mp4" contentType="video">'
+                b'<Representation id="video" bandwidth="1000" codecs="avc1.42c00a">'
+                b'<SegmentList duration="1"><Initialization sourceURL="init.m4s"/>'
+                b'<SegmentURL media="a.m4s"/><SegmentURL media="b.m4s"/>'
+                b"</SegmentList></Representation></AdaptationSet></Period></MPD>"
+            )
+            content_type = "application/dash+xml"
+        else:
+            with self.server.guard:
+                self.server.native_requests[name] += 1
+                attempt = self.server.native_requests[name]
+            body = (name + "\n").encode() * 32
+            if name.startswith("b.") and attempt == 3:
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(body[: len(body) // 2])
+                self.close_connection = True
+                return
+            if name.startswith("b.") and (attempt <= 2 or "-exhausted/" in self.path):
+                # HTTP 5xx would normally retry in HttpFD, while 404 retries in FragmentFD.
+                self.send_response(500 if attempt % 2 else 404)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            content_type = "video/mp2t" if name.endswith(".ts") else "video/mp4"
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 class TransferTest(unittest.TestCase):
@@ -248,6 +308,69 @@ class TransferTest(unittest.TestCase):
         events = self.download("changed", success=False)
         self.assertFalse(any(e.get("method") == "HTTP" for e in events))
         self.assertIn("changed", events[-1]["text"])
+
+    def test_range_succeeds_on_third_retry(self):
+        events = self.download("recover")
+        self.assertEqual(sum(start == 0 for start, _, _ in self.server.calls), 4)
+        self.assertTrue(
+            any(e["kind"] == "warn" and "(3/3)" in e["text"] for e in events)
+        )
+
+    def test_range_stops_after_third_retry(self):
+        events = self.download("exhausted", success=False)
+        self.assertEqual(sum(start == 0 for start, _, _ in self.server.calls), 4)
+        self.assertIn("failed after 3 retries", events[-1]["text"])
+        self.assertTrue(
+            any(
+                p["state"] == "failed"
+                for e in events
+                if e["kind"] == "parts"
+                for p in e["parts"]
+            )
+        )
+
+    def test_native_fragment_retry_budget(self):
+        for extension, method, suffix in (
+            ("m3u8", "HLS", "ts"),
+            ("mpd", "DASH", "m4s"),
+        ):
+            for success in (True, False):
+                with (
+                    self.subTest(method=method, success=success),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    self.server.native_requests = Counter()
+                    case = "recover" if success else "exhausted"
+                    events = run_worker(
+                        dict(
+                            Url=f"http://127.0.0.1:{self.server.server_port}/native-{case}/video.{extension}",
+                            Mode="Auto",
+                            Folder=tmp,
+                            Fragments=2,
+                            Language="en",
+                            # Synthetic fragments test transfer behavior without media fixups.
+                            FFmpeg=str(Path(tmp) / "missing-ffmpeg"),
+                        ),
+                        success=success,
+                    )
+                    self.assertTrue(any(e.get("method") == method for e in events))
+                    self.assertEqual(self.server.native_requests[f"b.{suffix}"], 4)
+                    retries = [
+                        e
+                        for e in events
+                        if e["kind"] == "warn" and "Retrying (" in e["text"]
+                    ]
+                    self.assertEqual(len(retries), 3, retries)
+                    if success:
+                        self.assertEqual(events[-1]["kind"], "file")
+                        self.assertIn(
+                            (f"b.{suffix}\n").encode(),
+                            Path(events[-1]["path"]).read_bytes(),
+                        )
+                    else:
+                        self.assertIn("failed after 3 retries", events[-1]["text"])
+                        self.assertFalse(any(e["kind"] == "file" for e in events))
+                        self.assertTrue(any(Path(tmp).glob("*.part")))
 
 
 if __name__ == "__main__":

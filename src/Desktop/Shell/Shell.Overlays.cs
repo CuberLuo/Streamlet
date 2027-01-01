@@ -56,7 +56,7 @@ namespace Streamlet
         }
 
         void Dialog(string title, UIElement content, Button action = null, Action onDismiss = null,
-                    string cancel = null, double width = 518)
+                    string cancel = null, double width = 518, bool showDismissButton = true)
         {
             HideDialog();
             dismiss = onDismiss;
@@ -65,12 +65,16 @@ namespace Streamlet
             Add(top, T(title, 19, Ink, true));
             Add(top, Btn("", HideDialog, CloseX, "flat", Locale.Text("common.close")), 1);
             var scroll = Add(body, Scroll(content), 0, 1);
-            scroll.Margin = M(0, 15, 0, 19);
-            var footer = Add(body, Stack(true), 0, 2);
-            footer.HorizontalAlignment = HorizontalAlignment.Right;
-            Add(footer, Btn(cancel ?? Locale.Text("common.close"), HideDialog));
-            if (action != null)
-                Add(footer, action).Margin = M(10);
+            scroll.Margin = M(0, 15, 0, action != null || showDismissButton ? 19 : 0);
+            if (action != null || showDismissButton)
+            {
+                var footer = Add(body, Stack(true), 0, 2);
+                footer.HorizontalAlignment = HorizontalAlignment.Right;
+                if (showDismissButton)
+                    Add(footer, Btn(cancel ?? Locale.Text("common.close"), HideDialog));
+                if (action != null)
+                    Add(footer, action).Margin = showDismissButton ? M(10) : M();
+            }
             var pop = Add(overlay, Box(body, White, null, 16, 24));
             pop.Width = Math.Min(width, ActualWidth > 0 ? ActualWidth - 60 : width);
             pop.MaxHeight = Math.Max(350, (ActualHeight > 0 ? ActualHeight : Height) - 80);

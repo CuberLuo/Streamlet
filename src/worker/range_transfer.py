@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
+from ssl import SSLCertVerificationError
 import threading
 import time
 
@@ -9,6 +10,12 @@ from localize import tr
 from range_cache import RangeCache, UnsafeResume, linked
 from range_http import RangeSession, ServerBusy, retry_after
 from range_plan import RangePlan
+from retry_policy import DOWNLOAD_RETRIES, retry_delay
+from yt_dlp.networking.exceptions import (
+    CertificateVerifyError,
+    HTTPError,
+    TransportError,
+)
 
 
 class RangeTransfer:
@@ -128,25 +135,42 @@ class RangeTransfer:
                 return
             except Exception as exc:
                 session.close()
+                if isinstance(exc, HTTPError):
+                    exc.close()
                 status = getattr(exc, "status", None)
                 busy = isinstance(exc, ServerBusy) or status in (429, 503)
                 with self.lock:
                     p.reserved = 0
-                    p.retries += 1
                     if (
                         p.state == "done"
-                        or p.retries > 2
-                        or isinstance(exc, (UnsafeResume, PermissionError, ValueError))
+                        or isinstance(
+                            exc,
+                            (
+                                UnsafeResume,
+                                PermissionError,
+                                ValueError,
+                                CertificateVerifyError,
+                                SSLCertVerificationError,
+                            ),
+                        )
                         or (isinstance(exc, OSError) and exc.errno in (28, 30, 36))
                         or (
                             not busy
-                            and not isinstance(exc, (OSError, EOFError, HTTPException))
+                            and not isinstance(
+                                exc, (OSError, EOFError, HTTPException, TransportError)
+                            )
                             and not status
                         )
                     ):
                         raise
+                    p.retries += 1
+                    if p.retries > DOWNLOAD_RETRIES:
+                        raise RuntimeError(
+                            f"{tr('parts.retryFailed', p.index, DOWNLOAD_RETRIES)} {exc}"
+                        ) from exc
+                    delay = retry_delay(p.retries)
                     if busy:
-                        delay = max(0.5 * 2 ** (p.retries - 1), retry_after(exc))
+                        delay = max(delay, retry_after(exc))
                         if delay > 60:
                             raise
                         self.cooldown = max(self.cooldown, time.monotonic() + delay)
@@ -158,7 +182,11 @@ class RangeTransfer:
                     else:
                         p.state = "retry"
                     self.publish(p)
-                if busy or self.stop.wait(0.5 * 2 ** (p.retries - 1)):
+                    self.emit(
+                        "warn",
+                        text=tr("parts.retry", p.index, p.retries, DOWNLOAD_RETRIES),
+                    )
+                if busy or self.stop.wait(delay):
                     return
                 with self.lock:
                     p.state = "active"

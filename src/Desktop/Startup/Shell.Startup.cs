@@ -20,8 +20,11 @@ namespace Streamlet
             skipRequested = false;
             departure = Double.PositiveInfinity;
             engineStartup = initialization;
-            startupScene = Add(root, new StartupScene(Icon, FontFamily, brandTitle.Text, brandSubtitle.Text,
-                                                      B(Stage), B(Ink), B(Muted), ThemeColor(Blue)));
+            bool english = Locale.Code == "en";
+            string title = english ? brandName.Text : brandTitle.Text;
+            string subtitle = english ? brandVersion.Text : brandName.Text;
+            startupScene = Add(root, new StartupScene(Icon, FontFamily, title, subtitle, B(Stage), B(Ink), B(Muted),
+                                                      ThemeColor(Blue)));
             layout.IsEnabled = false;
             brandIcon.Opacity = 0;
             if (IsLoaded)

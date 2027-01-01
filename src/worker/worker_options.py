@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 from localize import tr
+from retry_policy import DOWNLOAD_RETRIES
 from worker_events import Logger
 
 
@@ -14,8 +15,9 @@ def common_options(job, playlist):
         noprogress=True,
         logger=Logger(),
         socket_timeout=22,
-        retries=4,
-        fragment_retries=4,
+        retries=DOWNLOAD_RETRIES,
+        fragment_retries=DOWNLOAD_RETRIES,
+        skip_unavailable_fragments=False,
         extractor_retries=2,
         noplaylist=not playlist,
         playlistend=101 if playlist else 1,

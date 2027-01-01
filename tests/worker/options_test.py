@@ -37,6 +37,9 @@ class OptionsTest(unittest.TestCase):
         self.assertTrue(single["noplaylist"])
         self.assertEqual(single["playlistend"], 1)
         self.assertNotIn("extract_flat", single)
+        self.assertEqual(single["retries"], 3)
+        self.assertEqual(single["fragment_retries"], 3)
+        self.assertFalse(single["skip_unavailable_fragments"])
 
     def test_without_ffmpeg(self):
         opts = download_options(dict(self.job, Quality=720, Fragments=0, Limit=32))

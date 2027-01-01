@@ -68,15 +68,14 @@ namespace Streamlet
             Pump();
         }
 
-        bool Pump()
+        void Pump()
         {
             if (closing)
-                return false;
+                return;
             foreach (var m in QueuePolicy.Next(lib.Items, P.Parallel))
                 Start(m);
-            bool saved = Save();
+            Save();
             Refresh();
-            return saved;
         }
 
         void Stop(Media m, string state)
@@ -123,6 +122,7 @@ namespace Streamlet
         void OnClosing(object sender, CancelEventArgs e)
         {
             closing = true;
+            ApplyPendingSettings();
             if (probe != null)
                 probe.Stop();
             PauseAll();

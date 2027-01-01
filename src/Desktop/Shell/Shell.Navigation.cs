@@ -7,7 +7,7 @@ namespace Streamlet
     public partial class Shell
     {
         Image brandIcon;
-        TextBlock brandTitle, brandSubtitle;
+        TextBlock brandTitle, brandName, brandVersion;
         Button[] nav = new Button[5];
         TextBlock[] counts = new TextBlock[3];
         int page = -1;
@@ -18,15 +18,18 @@ namespace Streamlet
             var rail = Add(layout, Box(side, "#F4F6FC", "#E7EBF3", 0));
             rail.BorderThickness = M(0, 0, 1);
             side.Margin = M(12, 15, 12, 14);
-            var logo = Add(side, Stack(true));
+            var logo = Add(side, Col(0, -1));
             logo.Margin = M(8, 0, 0, 24);
             brandIcon = Add(logo, new Image { Source = Icon, Width = 37, Height = 37, Margin = M(0, 0, 11) });
             RenderOptions.SetBitmapScalingMode(brandIcon, BitmapScalingMode.HighQuality);
-            var brand = Add(logo, Stack());
-            brandTitle = Add(brand, T("", 19, Ink, true));
+            var brand = Add(logo, Stack(), 1);
+            brand.VerticalAlignment = VerticalAlignment.Center;
+            brandTitle = Add(brand, T("拾流", 19, Ink, true));
             brandTitle.Margin = M(0, -3);
-            brandSubtitle = Add(brand, T("", 11.5, Muted, true));
-            brandSubtitle.Margin = M(1, 0);
+            var versionLine = Add(brand, Col(0, 0));
+            brandName = Add(versionLine, T("Streamlet", 11.5, Muted, true));
+            brandVersion = Add(versionLine, T("v" + Engine.Release, 10.5, Muted), 1);
+            brandVersion.Margin = M(6);
             var sections = Add(side, Stack(), 0, 1);
             var lower = Add(side, Stack(), 0, 3);
             Add(lower, Box(null, "#D4DEEF", null, 0)).Height = 1;
@@ -61,6 +64,7 @@ namespace Streamlet
         {
             if (overlay.Visibility == Visibility.Visible)
                 return;
+            ApplyPendingSettings();
             page = ix;
             headerTitle.Text = PageNames()[ix];
             main.Children.Clear();

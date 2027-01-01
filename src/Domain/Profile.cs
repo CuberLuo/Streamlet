@@ -10,7 +10,6 @@ namespace Streamlet
 
         public string Language = DefaultLanguage;
         public bool Dark = true;
-        public bool Motion = true;
         public bool StartupAnimation = true;
 
         public string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "拾流");

@@ -54,7 +54,7 @@ namespace Streamlet
 
         Border ThemeButtons()
         {
-            themeToggle = Btn("", () => Switch(!P.Dark, true), null, "flat", Locale.Text("theme.toggle"));
+            themeToggle = Btn("", () => Switch(!P.Dark), null, "flat", Locale.Text("theme.toggle"));
             themeToggle.Width = 56;
             themeToggle.Height = 34;
             themeToggle.Padding = M();

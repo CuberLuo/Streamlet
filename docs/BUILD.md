@@ -1,4 +1,4 @@
-# Build and test Streamlet 2.4.1
+# Build and test Streamlet 2.4.5
 
 Run the commands from the repository root on Windows 10 or 11 x64 with .NET Framework 4.8 and Windows PowerShell 5.1 or PowerShell 7. The build uses the C# 5 compiler and WPF assemblies in `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319`. Visual Studio is optional.
 
@@ -6,7 +6,7 @@ Run the commands from the repository root on Windows 10 or 11 x64 with .NET Fram
 
 ```powershell
 .\build.ps1
-.\dist\Streamlet-2.4.1-Lite.exe
+.\dist\Streamlet-2.4.5-Lite.exe
 ```
 
 The build downloads missing yt-dlp and yt-dlp-ejs wheels from PyPI. It checks both SHA-256 hashes on every build. For an offline build, put the exact wheels pinned in [build.ps1](../build.ps1) at `vendor\engine.whl` and `vendor\ejs.whl`, respectively. If a hash fails, verify the upstream version and replace the affected file.
@@ -51,4 +51,4 @@ python scripts\bundle.py --ffmpeg .\vendor\ffmpeg\bin --node .\vendor\node --out
 
 Adjust the input paths or omit `--ffmpeg` and `--node` to use PATH. The packager downloads CPython 3.13.12 x64 from NuGet if absent and verifies its SHA-256 hash. Verify the local Node.js and FFmpeg files yourself. The packager includes every DLL in the FFmpeg directory. When changing dependencies, update the component notices and the tools cache version in [RuntimeDeployment.cs](../src/Infrastructure/Runtime/RuntimeDeployment.cs).
 
-`dist\Streamlet-2.4.1-Full.exe` extracts its private tools under `%LOCALAPPDATA%\Streamlet\runtime` on first launch. Use `-Runtime` with `-UI` or `-Screenshots` to test this bundle. The Python tests still use tools from PATH.
+`dist\Streamlet-2.4.5-Full.exe` extracts its private tools under `%LOCALAPPDATA%\Streamlet\runtime` on first launch. Use `-Runtime` with `-UI` or `-Screenshots` to test this bundle. The Python tests still use tools from PATH.

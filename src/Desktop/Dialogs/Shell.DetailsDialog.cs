@@ -42,30 +42,25 @@ namespace Streamlet
             if (!String.IsNullOrEmpty(m.TransferNote))
                 Add(body, Para(m.TransferNote, 12, Blue)).Margin = M(0, 9);
             Section(body, Locale.Text("detail.source"));
-            Add(body, ReadOnlyText(m.Url, 78));
+            var source = Col(-1, 0);
+            Add(body, Box(source, Gray, null, 8));
+            Add(source, ReadOnlyText(m.Url, 78)).Background = B(Clear);
+            var copy = Add(source, Btn("", () => CopyText(m.Url), Copy, "link", Locale.Text("detail.copy")), 1);
+            copy.Margin = M(0, 0, 3);
+            copy.VerticalAlignment = VerticalAlignment.Center;
+            copy.IsEnabled = !String.IsNullOrEmpty(m.Url);
             Section(body, Locale.Text("detail.destination"));
             Add(body, ReadOnlyText(m.File ?? m.Folder, 86));
             Section(body, Locale.Text("detail.log"));
             Add(body, ReadOnlyText(String.IsNullOrEmpty(m.Log) ? Locale.Text("detail.waiting") : m.Log.TrimEnd(), 160));
-            var line = Add(body, Stack(true));
-            line.Margin = M(0, 12);
-            Add(line, Btn(Locale.Text("detail.copy"), () => CopyText(m.Url), Copy, "link"));
-
-            Add(line, Btn(Locale.Text("detail.refill"), () => RefillFromDetails(m), Link, "link",
-                          Locale.Text("detail.refillHint")));
             if (!QueuePolicy.Occupied(m))
-                Add(line, Btn(Locale.Text("history.remove"), () => RemoveFromDetails(m), Trash, "danger"));
+            {
+                var remove = Add(body, Btn(Locale.Text("history.remove"), () => RemoveFromDetails(m), Trash, "danger"));
+                remove.HorizontalAlignment = HorizontalAlignment.Left;
+                remove.Margin = M(0, 8);
+            }
             var locate = m.State == "done" ? Btn(Locale.Text("detail.locate"), () => Reveal(m), Folder, "main") : null;
-            Dialog(Locale.Text("detail.title"), body, locate, null, Locale.Text("common.close"), 572);
-        }
-
-        void RefillFromDetails(Media m)
-        {
-            HideDialog();
-            draft = m.Url ?? "";
-            Navigate(0);
-            Fold(false);
-            input.Focus();
+            Dialog(Locale.Text("detail.title"), body, locate, width: 572, showDismissButton: false);
         }
 
         void RemoveFromDetails(Media m)

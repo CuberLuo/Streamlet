@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -19,8 +20,10 @@ namespace Streamlet
         void LocalizeFrame()
         {
             Title = WindowTitle();
-            brandTitle.Text = Locale.Code == "en" ? "Streamlet" : "拾流";
-            brandSubtitle.Text = Locale.Code == "en" ? "v" + Engine.Release : "Streamlet";
+            bool english = Locale.Code == "en";
+            brandTitle.Visibility = english ? Visibility.Collapsed : Visibility.Visible;
+            brandName.FontSize = english ? 16 : 11.5;
+            brandName.Foreground = B(english ? Ink : Muted);
             var names = PageNames();
             for (int k = 0; k < nav.Length; k++)
             {

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.4.5
+
+- 任务详情中的复制图标移入来源链接框右侧。
+
+## 2.4.4
+
+- 任务详情将复制链接移到来源链接旁的图标，移除重新填写和底部关闭按钮。
+- 解析结果移除返回按钮，设置页移除 yt-dlp 发布页入口。
+- 侧边栏在 Streamlet 名称旁显示版本号，设置页的语言标签垂直居中。
+
+## 2.4.3
+
+- HTTP、HLS 和 DASH 分片首次下载失败后最多自动重试 3 次。仍失败时保留断点，并将任务标记为失败。
+
+## 2.4.2
+
+- 深浅色主题切换使用圆形展开。设置页移除了主题过渡方式选项。
+- 设置页自动保存修改。限速和代理地址在输入结束时校验，错误会显示在对应字段下。
+- 「清理临时文件」更名为「清理缓存」，可预览和选择要移入回收站的下载断点和分片。
+
 ## 2.4.1
 
 [GitHub Release](https://github.com/CuberLuo/Streamlet/releases/tag/v2.4.1) · [动画预览 / Preview](https://github.com/CuberLuo/Streamlet/releases/download/v2.4.1/Streamlet-2.4.1-Startup.mp4)

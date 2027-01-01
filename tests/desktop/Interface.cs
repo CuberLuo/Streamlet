@@ -22,6 +22,8 @@ namespace Streamlet
                     return 0;
 
                 Engine.Root = Path.Combine(root, "ui");
+                Directory.CreateDirectory(Engine.Root);
+                File.WriteAllText(Engine.Store, "{\"P\":{\"Motion\":false,\"HttpConnections\":16},\"Items\":[]}");
                 Shell.RunUiTests(args.Contains("--screenshots"));
                 Console.WriteLine("Isolated profile: " + Engine.Root);
                 return 0;

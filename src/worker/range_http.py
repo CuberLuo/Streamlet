@@ -1,13 +1,14 @@
 """Validated HTTP byte ranges with one optional keep-alive transport per worker."""
 
 from contextlib import contextmanager
-from http.client import HTTPConnection, HTTPSConnection
+from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from email.utils import parsedate_to_datetime
 import time
 import re
 from urllib.parse import urlsplit
 
-from yt_dlp.networking import Request
+from yt_dlp.networking import Request, Response
+from yt_dlp.networking.exceptions import HTTPError
 from yt_dlp.utils.networking import HTTPHeaderDict
 from localize import tr
 from range_cache import UnsafeResume
@@ -152,14 +153,27 @@ class RangeSession:
             try:
                 self.conn.request("GET", target, headers=dict(headers))
                 response = self.conn.getresponse()
-                if response.status in (206, 429, 503) and not response.headers.get(
-                    "Set-Cookie"
-                ):
-                    return response
-                response.close()
-            except (OSError, ValueError, UnicodeError):
-                pass
-            # A site-specific response must use the same handler as the probe.
+            except (OSError, HTTPException):
+                self.close()
+                self.direct = False
+                raise
+            if response.status >= 400 and response.status not in (429, 503):
+                self.direct = False
+                raise HTTPError(
+                    Response(
+                        response,
+                        self.remote.url,
+                        response.headers,
+                        response.status,
+                        response.reason,
+                    )
+                )
+            if response.status in (429, 503) or (
+                response.status < 300 and not response.headers.get("Set-Cookie")
+            ):
+                return response
+            # Redirects and cookies still go through the same handler as the probe.
+            response.close()
             self.close()
             self.direct = False
         return self.remote.request(start, end)

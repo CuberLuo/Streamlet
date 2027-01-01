@@ -43,7 +43,7 @@ namespace Streamlet
                            Queue(new List<Media> { task });
                        },
                        Download, "main"),
-                   null, Locale.Text("common.back"));
+                   showDismissButton: false);
         }
 
         int[] UpdateAnalysisQuality(ComboBox qual, string mode, WorkerEvent e)

@@ -7,8 +7,15 @@ import time
 from range_http import NotSegmentable, RemoteFile
 from range_plan import DEFAULT_CONNECTIONS, MAX_CONNECTIONS
 from range_transfer import RangeTransfer
+from retry_policy import DOWNLOAD_RETRIES, retry_delay
 from yt_dlp.downloader.fragment import FragmentFD, HttpQuietDownloader
 from yt_dlp.downloader.http import HttpFD
+from yt_dlp.networking.exceptions import (
+    CertificateVerifyError,
+    HTTPError,
+    TransportError,
+)
+from yt_dlp.utils import ContentTooShortError, DownloadError
 from localize import tr
 
 
@@ -111,7 +118,12 @@ def install(emit, strict=False, connections=DEFAULT_CONNECTIONS):
     # Observe each inner HttpQuietDownloader before native progress aggregation.
     start_frag = FragmentFD._start_frag_download
     finish_frag = FragmentFD._finish_frag_download
+    fetch_frag = FragmentFD._download_fragment
     original = HttpFD.real_download
+
+    def raise_http_error(error, *_):
+        # Keep the network exception intact so the fragment can retry it once per attempt.
+        raise error
 
     def start(self, ctx, info):
         method = (
@@ -127,8 +139,30 @@ def install(emit, strict=False, connections=DEFAULT_CONNECTIONS):
             ctx.get("fragment_index") or 0,
         )
         ctx["_observer"] = observer
+        # The fragment owns the budget. Switch off the nested HTTP retry loop.
+        ctx["dl"].params["retries"] = 0
+        ctx["dl"].report_retry = raise_http_error
         ctx["dl"].add_progress_hook(observer.from_http)
         return start_frag(self, ctx, info)
+
+    def download_fragment(self, ctx, url, info, headers=None, request_data=None):
+        index = ctx["fragment_index"]
+        for attempt in range(DOWNLOAD_RETRIES + 1):
+            try:
+                return fetch_frag(self, ctx, url, info, headers, request_data)
+            except CertificateVerifyError:
+                raise
+            except (HTTPError, TransportError, ContentTooShortError) as exc:
+                if isinstance(exc, HTTPError):
+                    exc.close()
+                if attempt == DOWNLOAD_RETRIES:
+                    # yt-dlp treats DownloadError as already retried by the downloader.
+                    raise DownloadError(
+                        f"{tr('parts.retryFailed', index, DOWNLOAD_RETRIES)} {exc}"
+                    ) from exc
+                retry = attempt + 1
+                emit("warn", text=tr("parts.retry", index, retry, DOWNLOAD_RETRIES))
+                time.sleep(retry_delay(retry))
 
     def finish(self, ctx, info):
         if "_observer" in ctx:
@@ -207,5 +241,6 @@ def install(emit, strict=False, connections=DEFAULT_CONNECTIONS):
         return original(self, filename, info)
 
     FragmentFD._start_frag_download = start
+    FragmentFD._download_fragment = download_fragment
     FragmentFD._finish_frag_download = finish
     HttpFD.real_download = http

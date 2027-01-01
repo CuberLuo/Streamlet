@@ -17,24 +17,16 @@ namespace Streamlet
             get { return SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast; }
         }
 
-        bool CanAnimate
-        {
-            get {
-                return P.Motion && MotionAllowed;
-            }
-        }
-
-        void Switch(bool toDark, bool animated = false)
+        void Switch(bool toDark)
         {
             if (P.Dark == toDark || overlay.Visibility == Visibility.Visible)
                 return;
 
-            bool motion = animated && CanAnimate;
-            Image photo = motion ? TryCaptureTheme() : null;
+            Image photo = TryCaptureTheme();
             ClearReveal();
             P.Dark = toDark;
             Skin();
-            ReflectTheme(motion);
+            ReflectTheme(photo != null);
             if (photo != null)
                 RevealTheme(photo);
             Save();
